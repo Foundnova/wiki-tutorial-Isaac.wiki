@@ -67,6 +67,7 @@
 
 ## changelog
 
+- 2026-09-03：按用户反馈重新整理 M1 实操页——把 `doc/research` 最新源码结论**就地合并进正文**（不再追加页尾、保留旧的 `?` 占位）：M1-01 硬件清单表预填主控/IMU/舵机/编码器/通信等确认项，数据流/引脚表/控制职责并入 M1.1，传感器接口与符号线索并入 M1.2；M1-02 Actuator Map 上移到 Joint Map 小节、12-DOF 目标表预填源码已知项；M1-03 就地定案 command 类型（腿=开环 PWM position 无反馈、轮=torque mode4）；M1-硬件吃透 更新 Hardware Interface Table 与"课程代码已确认"表。来源：本地 `doc/research/*.md`。
 - 2026-09-03：M2 信息架构重构——"M2 URDF 建模"更名"**M2 资产检查**"（Robot Asset Audit/Validation）；目标从"自建 URDF"改为"审核验证可信数字机器人资产"；引入候选资产 `Stackforce-simready-111-isaac-lab/sf_robot.usda`（CANDIDATE_ASSET/UNDER_AUDIT，仅 visual load PASS）；M2 子页重构为 6 页（来源/机械/几何/物理/Isaac Sim/Isaac Lab）；新增 evidence 3 页 + archive 1 页；旧自建 URDF/FreeCAD 候选按 REJECTED/HISTORICAL 归档；M1/M2 改为可并行、M3 前汇合。
 - 2026-09-02：把 `M1_outcome` 5 份源码分析文档并入 M1 实操（M1-01/02/03/05 补"M1-1 源码基线结论"）：系统架构（双 ESP32-S3、I2C/CAN/Serial2/PPM）、8 舵机 actuator map、4 轮 BLDC（setModes(4,4)=TORQUE_MODE）、通信协议（CAN 8 字节命令帧）、U01–U24 验证清单与 M1-1 退出条件。来源：本地 `doc/StackForceDog/M1_outcome/*.md`。
 - 2026-09-02：新增 **stackforce/M1 实操 5 页**（硬件清单与传感器、Joint-Map与单执行器、控制接口与频率延迟、机械参数与重量、硬件API与安全），展开 M1 硬件吃透路线（M1.1–M1.6 + 机械/重量/API/Logger/安全 + 验收标准）。来源：用户 M1 实操路线。
