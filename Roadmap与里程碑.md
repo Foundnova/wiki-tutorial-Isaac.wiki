@@ -1,79 +1,69 @@
-# StackForce 工程 Roadmap
+# StackForce 工程 Roadmap 与里程碑
 
-## Project Goal
+> 本页面属于：StackForce 机器狗实战（总览与视图）  
+> 角色定位：**Summary / View Only**。宏观状态由各 Milestone 与 Gate 驱动，本页不维护第二套 Acceptance Criteria，亦不直接作为事实证据真源。
 
-让 StackForce 四轮足机器人从可验证的实机基线出发，经过仿真资产、动力学校准、运动、鲁棒性和分级部署，最终安全完成真实目标运动任务。
+---
 
-## Current Status
+## 1. 宏观工程路线总览（Macro Roadmap M1–M6）
 
-| Milestone | Goal | Gates | Closed | Status |
-|---|---|---:|---:|---|
-| [[M1-Hardware-Ground-Truth]] | 描述真实机器人 | 10 | 7 | BLOCKED |
-| [[M2-Simulation-Asset]] | 建立可运行数字机器人 | 8 | 8 | PASS |
-| [[M3-Dynamics-Calibration]] | 对齐 Sim/Real 响应 | 6 | 0 | TODO |
-| [[M4-Locomotion]] | 完成仿真运动任务 | 6 | 0 | IN PROGRESS |
-| [[M5-Robustness]] | 抵抗合理误差和扰动 | 6 | 0 | TODO |
-| [[M6-Sim-to-Real]] | 完成安全实机运动 | 8 | 0 | TODO |
+StackForce 项目坚持以六阶段宏观路线为唯一顶级推进体系：
 
-Progress: 15 / 44 Gates closed
+| Milestone | 目标与范围 | 门禁总数 | 已关闭 | 当前状态 | 前置依赖 | 当前核心焦点 / 下一步行动 |
+|---|---|---:|---:|---|---|---|
+| [[M1-Hardware-Ground-Truth]] | 建立真实机器人物理基线与硬件拓扑 | 10 | 10 | **PASS_WITH_DECLARED_GAPS** | 无 | 真实机构/执行器/PCA/Wheel identity 已冻结；sign/u0/q_real 保持独立边界 |
+| [[M2-Simulation-Asset]] | 建立闭链数字资产与物理稳定性验证 | 8 | 8 | **PASS** | CAD/STL 图纸 | 保持资产完全冻结，输出单父树 URDF/USD 资产供动力学校验 |
+| [[M3-Dynamics-Calibration]] | 对齐 Real↔Sim 响应与执行器动力学 | 6 | 0 | **IN PROGRESS** | M1, M2 | 冻结阶跃/正弦实验协议（G01）；连接真机采集高频遥测数据集 |
+| [[M4-Locomotion]] | 完成仿真轮足运动与自稳步态策略 | 6 | 0 | **TODO** | M2, M3 | 等待 M3 动力学参数对齐并解除 `rl_ready = false` 边界锁定 |
+| [[M5-Robustness]] | 域随机化与复杂地形抗扰泛化 | 6 | 0 | **TODO** | M4 | 待 M4 基础策略就绪后开展质量、摩擦与时延扰动训练 |
+| [[M6-Sim-to-Real]] | 实机影子推理、悬空驱动与实机运动 | 8 | 0 | **TODO** | M1, M5 | 待 M1 硬件安全解封与 M5 策略导出后执行真机部署与终验 |
 
-## Dependency
+**宏观进度**：18 / 44 Gates PASS（M1: 10/10, M2: 8/8, M3: 0/6, M4: 0/6, M5: 0/6, M6: 0/8）。
+**当前推进阶段（Current Next Milestone）**：[[M3-Dynamics-Calibration]]（动力学系统辨识与响应对齐）。
+
+---
+
+## 2. 里程碑拓扑依赖图（Milestone Dependency Graph）
 
 ```mermaid
 flowchart LR
-    M1[M1 Hardware Ground Truth] --> M3[M3 Dynamics Calibration]
-    M2[M2 Simulation Asset] --> M3
-    M2 --> M4[M4 Locomotion]
-    M3 --> M4
-    M4 --> M5[M5 Robustness]
-    M5 --> M6[M6 Sim-to-Real]
-    M1 --> M6
+    M1["M1 Hardware Ground Truth<br>(10/10 PASS_WITH_DECLARED_GAPS)"] --> M3["M3 Dynamics Calibration<br>(0/6 IN PROGRESS)"]
+    M2["M2 Simulation Asset<br>(8/8 PASS)"] --> M3
+    M2 -. 仿真环境接入 .-> M4["M4 Locomotion<br>(0/6 TODO)"]
+    M3 -->|解除 rl_ready 锁定| M4
+    M4 --> M5["M5 Robustness<br>(0/6 TODO)"]
+    M5 --> M6["M6 Sim-to-Real<br>(0/8 TODO)"]
+    M1 -. 安全回路与硬件健康 .-> M6
+    
+    style M1 fill:#fff3cd,stroke:#ffc107,color:#856404
+    style M2 fill:#d4edda,stroke:#28a745,color:#155724
+    style M3 fill:#cce5ff,stroke:#004085,color:#004085
+    style M4 fill:#f8f9fa,stroke:#6c757d,color:#383d41
+    style M5 fill:#f8f9fa,stroke:#6c757d,color:#383d41
+    style M6 fill:#f8f9fa,stroke:#6c757d,color:#383d41
 ```
 
-M1 与 M2 可以并行，但必须在 M3 汇合。M4 已有 `sf_quad` Direct 代码，因此状态为 IN PROGRESS；在 M2/M3 baseline 冻结前产生的训练结果只能作为开发证据，不能作为最终 locomotion PASS 证据。
+---
 
-## Current Work
+## 3. 驱动与构件统一命名规范（Canonical Actuation Summary）
 
-- M1：已形成可审计实机 contract；离线 Reference-B/interface 可继续，powered actuation 被 ch7 failure 阻塞。
-- M2：8/8 Gates PASS，官方 reduced serial training model 已冻结为当前 simulation baseline。
-- M4：修正 Direct 环境并建立当前项目自己的 smoke test 与评测证据。
+全机运动学与动力学构件严格遵守 **Frozen Canonical Component Naming** 合同：
 
-## Current Blockers
+- **12 Actuated Tree Joints（主动驱动树关节）**：
+  - 4 $\times$ `{LEG}_Outer_Hip_Joint`（由 `{LEG}_Outer_Servo` 驱动）
+  - 4 $\times$ `{LEG}_Inner_Hip_Joint`（由 `{LEG}_Inner_Servo` 驱动）
+  - 4 $\times$ `{LEG}_Wheel_Joint`（由 `{LEG}_Wheel_Motor` 驱动）
+- **8 Passive Tree Joints（从动被动铰接）**：
+  - 4 $\times$ `{LEG}_Outer_Knee_Joint`（被动转动副）
+  - 4 $\times$ `{LEG}_Inner_Knee_Joint`（被动转动副）
+- **4 Closure Joints（闭环约束副）**：
+  - 4 $\times$ `{LEG}_Closure_Joint`（W2 处由 PhysX `PhysicsRevoluteJoint` 恢复，配置 `excludeFromArticulation = true`）
 
-- ch7 在 firmware return/STOP 后仍持续上抬，ch8 可能被动耦合；修复验证前 actuator rail 必须断电。
-- final real-action adapter 仍缺部分 servo/wheel polarity 与 rear feedback sign。
-- M2 PASS 不替代 M1 实测或 M3 动力学校准，reduced serial model 与真实 five-bar topology 仍需 Sim2Real adapter。
+> [!NOTE]
+> 详细构件拓扑表参见 [[T-ACT-001-Canonical-Real-Sim-Component-Identity]]；机器可读执行器注册表见 `_meta/canonical_actuator_map.yaml`。
 
-## Evidence Boundary
+---
 
-- `sf_quad/`：当前实现的代码真源。
-- Wiki：工程结论、Evidence、进度和决策的知识真源。
-- `doc/StackForceDog/`：阶段调查和历史测量资料。
-- `Stackforce-simready-111-isaac-lab/`：read-only reference，不是实机 Ground Truth。
+## 4. 更新日志
 
-## Status Rules
-
-- `TODO`：尚未开始或只有意图。
-- `IN PROGRESS`：已有工作，但 Acceptance Criteria 未全部满足。
-- `BLOCKED`：已知前置证据或资源缺失，当前不能验收。
-- `PASS`：全部 Acceptance Criteria 满足并有 Evidence。
-
-Milestone 只有在所属 Gate 全部 PASS 后才能 PASS。
-
-## Next
-
-先隔离、维修 ch7/ch8，并完成 unloaded/installed tiny return test；安全恢复后补齐 polarity/identity。离线 RL interface 与首版 kinematic Reference-B 可继续，真机 RL/locomotion 不可验收。
-
-### M3/M4 可立即使用的 M2 输入
-
-- reduced serial topology、名义 geometry 与 coordinate contract；
-- 数学合法的 inertial baseline 和可运行 collision/joint configuration；
-- Direct 与 Manager-Based 的 12-action / 48-observation runtime contract。
-
-这些输入允许继续仿真开发，但 M3 的 actuator/contact identification 和 M6 的 action adapter 仍必须等待 M1 实机证据。
-
-## 更新日志
-
-- 2026-09-11：同步 M1 实机 session；总进度更新为 15/44，M1 因 ch7 hardware/mechanical failure 保持 BLOCKED。
-- 2026-09-08：补充 M1/M2 Evidence Snapshot，并明确 M3/M4 可消费的 M2 输入。
-- 2026-09-08：同步 M1/M2 outcome；M2 以 8/8 PASS 收口，总进度更新为 8/44。
+- 2026-09-17：同步 M1 offline re-audit 与 powered Dataset 004 reproduction；M1 更新为 10/10 PASS_WITH_DECLARED_GAPS，宏观进度更新为 18/44。
